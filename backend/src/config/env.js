@@ -1,4 +1,15 @@
-import "dotenv/config";
+import { fileURLToPath } from "node:url";
+import dotenv from "dotenv";
+
+// Variables de entorno de /backend, sin importar desde qué carpeta se arranque:
+//   .env.local -> lo escribe `neon deploy` (DATABASE_URL y DATABASE_URL_UNPOOLED)
+//   .env       -> configuración propia (JWT_SECRET, CORS_ORIGINS, ...)
+// Si una variable está en ambos, gana .env.local. Una variable ya exportada
+// en el sistema (p. ej. en Render) gana sobre los dos archivos.
+dotenv.config({
+  path: [".env.local", ".env"].map((f) => fileURLToPath(new URL(`../../${f}`, import.meta.url))),
+  quiet: true,
+});
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -19,6 +30,9 @@ export const env = {
   isProduction,
   port: Number(process.env.PORT) || 4000,
   databaseUrl: required("DATABASE_URL"),
+  // Conexión directa (sin pooler) recomendada por Neon para cambios de esquema;
+  // si no existe se usa la pooled.
+  databaseUrlDirect: process.env.DATABASE_URL_UNPOOLED?.trim() || required("DATABASE_URL"),
   dbSsl: process.env.DB_SSL !== "false",
   jwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "7d",

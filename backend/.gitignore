@@ -1,0 +1,7 @@
+.neon
+node_modules/
+.env.local
+
+# Skills de agentes que instala `neon init` (no son parte del proyecto)
+.agents/
+skills-lock.json
