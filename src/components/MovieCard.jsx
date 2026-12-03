@@ -1,7 +1,8 @@
-import { HeartIcon } from "./Icons.jsx";
+import { CheckIcon, CrownIcon, HeartIcon } from "./Icons.jsx";
 import Poster from "./Poster.jsx";
 
-export default function MovieCard({ movie, isFavorite, onOpen, onToggleFavorite }) {
+// access: "comprado" | "membresia" | null  (viene de useAccess)
+export default function MovieCard({ movie, isFavorite, access = null, onOpen, onToggleFavorite }) {
   // Reflejo de luz que sigue al cursor (efecto "liquid glass")
   const handleMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -32,6 +33,11 @@ export default function MovieCard({ movie, isFavorite, onOpen, onToggleFavorite 
         >
           <HeartIcon filled={isFavorite} />
         </button>
+        {access && (
+          <span className={`access-badge access-badge--${access}`}>
+            {access === "comprado" ? <><CheckIcon /> Comprado</> : <><CrownIcon /> Incluido</>}
+          </span>
+        )}
       </div>
       <div className="card__body">
         <h3 className="card__title">{movie.title}</h3>

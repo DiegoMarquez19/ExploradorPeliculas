@@ -1,19 +1,16 @@
-import { useEffect } from "react";
-import { CloseIcon, HeartIcon } from "./Icons.jsx";
+import useDialog from "../hooks/useDialog.js";
+import { formatMoney } from "../utils/format.js";
+import { CheckIcon, CloseIcon, CrownIcon, HeartIcon } from "./Icons.jsx";
 import Poster from "./Poster.jsx";
 
-export default function MovieModal({ movie, isFavorite, onClose, onToggleFavorite }) {
+/**
+ * access: "comprado" | "membresia" | null
+ * onBuy(movie): abre el modal de compra individual
+ * onSubscribe(): abre el modal de membresías
+ */
+export default function MovieModal({ movie, isFavorite, access, onClose, onToggleFavorite, onBuy, onSubscribe }) {
   // Cerrar con Escape y bloquear el scroll del fondo mientras está abierto
-  useEffect(() => {
-    const onKey = (e) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [onClose]);
+  useDialog(onClose);
 
   const isSerie = movie.type === "serie";
 
@@ -44,15 +41,38 @@ export default function MovieModal({ movie, isFavorite, onClose, onToggleFavorit
               <dd>{isSerie ? movie.seasons : movie.duration}</dd>
             </div>
             <div><dt>Género</dt><dd>{movie.genre}</dd></div>
+            {!access && movie.price != null && (
+              <div><dt>Precio</dt><dd>{formatMoney(movie.price)}</dd></div>
+            )}
           </dl>
 
           <p className="modal__synopsis">{movie.synopsis}</p>
 
-          <button className={`btn-fav ${isFavorite ? "is-on" : ""}`}
-                  aria-pressed={isFavorite} onClick={() => onToggleFavorite(movie.id)}>
-            <HeartIcon filled={isFavorite} />
-            {isFavorite ? "Quitar de favoritos" : "Guardar en favoritos"}
-          </button>
+          {access && (
+            <p className={`access-pill access-pill--${access}`} role="status">
+              {access === "comprado" ? <CheckIcon /> : <CrownIcon />}
+              {access === "comprado" ? "Ya es tuyo · disponible sin límite" : "Incluido en tu membresía"}
+            </p>
+          )}
+
+          <div className="modal__actions">
+            {!access && (
+              <>
+                <button className="btn-buy" onClick={() => onBuy(movie)}>
+                  Comprar · {formatMoney(movie.price)}
+                </button>
+                <button className="btn-primary" onClick={onSubscribe}>
+                  <CrownIcon /> Ver membresías
+                </button>
+              </>
+            )}
+
+            <button className={`btn-fav ${isFavorite ? "is-on" : ""}`}
+                    aria-pressed={isFavorite} onClick={() => onToggleFavorite(movie.id)}>
+              <HeartIcon filled={isFavorite} />
+              {isFavorite ? "Quitar de favoritos" : "Guardar en favoritos"}
+            </button>
+          </div>
         </div>
       </div>
     </div>

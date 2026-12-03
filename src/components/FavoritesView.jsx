@@ -1,6 +1,6 @@
 import MovieGrid from "./MovieGrid.jsx";
 
-export default function FavoritesView({ items, isFavorite, onOpen, onToggleFavorite, onExplore }) {
+export default function FavoritesView({ items, isFavorite, onOpen, onToggleFavorite, onExplore, accessFor }) {
   if (items.length === 0) {
     return (
       <div className="empty glass">
@@ -14,7 +14,7 @@ export default function FavoritesView({ items, isFavorite, onOpen, onToggleFavor
   return (
     <>
       <h2 className="section-title">Tus favoritos <span>{items.length}</span></h2>
-      <MovieGrid items={items} isFavorite={isFavorite} onOpen={onOpen} onToggleFavorite={onToggleFavorite} />
+      <MovieGrid items={items} isFavorite={isFavorite} onOpen={onOpen} onToggleFavorite={onToggleFavorite} accessFor={accessFor} />
     </>
   );
 }
