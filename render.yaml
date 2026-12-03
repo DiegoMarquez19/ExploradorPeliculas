@@ -1,0 +1,25 @@
+# Blueprint de Render para el backend (Render > New > Blueprint > elige este repositorio).
+# El frontend se publica aparte en Cloudflare Pages o Vercel (ver README).
+services:
+  - type: web
+    name: cinepolito-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    region: oregon
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL # pégala desde Neon al crear el servicio
+        sync: false
+      - key: JWT_SECRET # Render genera un valor aleatorio
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: BCRYPT_ROUNDS
+        value: "12"
+      - key: CORS_ORIGINS # URL del frontend, p. ej. https://cinepolito.pages.dev,https://*.cinepolito.pages.dev
+        sync: false
