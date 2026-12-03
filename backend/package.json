@@ -16,6 +16,8 @@
     "test": "node --test tests/api.test.js"
   },
   "dependencies": {
+    "@neon/config": "^1.14.16",
+    "@neon/env": "^2.1.19",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
     "dotenv": "^17.2.0",

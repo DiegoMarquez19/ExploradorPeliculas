@@ -1,11 +1,15 @@
 /*
- * Ejecuta db/schema.sql contra la base de DATABASE_URL (tu proyecto de Neon).
+ * Ejecuta db/schema.sql contra tu proyecto de Neon (DATABASE_URL_UNPOOLED o, si no existe, DATABASE_URL).
  *
  *   npm run db:init    crea tablas, índices y datos semilla (no borra nada; se puede repetir)
  *   npm run db:reset   BORRA todo (db/reset.sql) y lo vuelve a crear. Solo para desarrollo.
  */
 import { readFile } from "node:fs/promises";
-import { pool } from "../src/config/db.js";
+import { createPool } from "../src/config/db.js";
+import { env } from "../src/config/env.js";
+
+// Cambios de esquema por conexión directa (DATABASE_URL_UNPOOLED), como recomienda Neon
+const pool = createPool(env.databaseUrlDirect);
 
 const reset = process.argv.includes("--reset");
 const dir = new URL("../db/", import.meta.url);
